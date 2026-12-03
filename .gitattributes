@@ -1,0 +1,7 @@
+# 统一换行，避免 Windows 上 checkout 后脚本失效
+* text=auto
+*.sh  text eol=lf
+*.bat text eol=crlf
+
+# 第三方资源原样保存，不做换行转换
+vendor/** -text

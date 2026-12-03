@@ -2,9 +2,9 @@
 
 一个纯前端的 **AI 智能体调度可视化大屏**。v10.0 新增原生 WebGL 主题 HQ 智能总部：中央 Chief 总经理办公室与 8 个职能部门组成回字形总部沙盘，默认 31 名成员；点击 Chief 新增任务，点击人事部管理成员，在全景、部门、项目与人员视图中查看协作进度。在同一个 HTML 页面里切换 OPS、SPIDER、NEURAL、FACTORY、NEBULA、FORGE、WORKS、ION、PARK、HQ 十款主题，展示任务流、审核、交付与模拟指标。
 
-单文件，无需构建、无需后端，双击即可打开。自 v5.0 起源码公开，采用 PolyForm Noncommercial License 1.0.0：非商业用途免费，商业用途需授权，详见文末「授权 License」。
+单文件，无需构建、无需后端，双击即可打开。当前构建只保留 **NEURAL 神经星环** 一款主题，并额外提供 `server.js`，可把本机 Claude Code 的真实会话接入画面（见下文「实时模式」）。three.js 与字体已本地化到 `vendor/`，**完全离线可用**。自 v5.0 起源码公开，采用 PolyForm Noncommercial License 1.0.0：非商业用途免费，商业用途需授权，详见文末「授权 License」。
 
-> 页面中的任务、需求文本、需求评分、追问回答、工单、Agent 负载、业务指标、token 与成本全部是**模拟示例数据**，由内置模拟器生成，并未连接真实 agent、账单或业务接口；FORGE 的吸积数据包、星核质量、已锻零件、交付记录与吞吐，WORKS 的织造项目、织位进度、光丝活动、丝线总长、结点与交付记录，ION 的任务用例、决策路径、决策数、延迟、用量、置信度与 PASS/HOLD，以及 PARK 的工单、车间进度、产能、质检结果、设备读数与交付记录，也均为本地模拟。PARK 调度台只控制页面内的模拟状态；HQ 的项目、成员工作、负责人审核、Token 与交付指标也由本地模拟生成，界面新增任务不会调用真实 Agent，「真人督办」是模拟角色。HQ 成员名单可保存在当前浏览器，任务与进度不会随刷新保留。真实数据接入需要自行改造，见「配置」一节。SPIDER、NEURAL、FACTORY 的 token 成本使用示例单价：输入 ¥2 / 百万 token、缓存命中 ¥0.5 / 百万 token、输出 ¥8 / 百万 token。
+> 页面中的任务、需求文本、需求评分、追问回答、工单、Agent 负载、业务指标、token 与成本全部是**模拟示例数据**，由内置模拟器生成，并未连接真实 agent、账单或业务接口；FORGE 的吸积数据包、星核质量、已锻零件、交付记录与吞吐，WORKS 的织造项目、织位进度、光丝活动、丝线总长、结点与交付记录，ION 的任务用例、决策路径、决策数、延迟、用量、置信度与 PASS/HOLD，以及 PARK 的工单、车间进度、产能、质检结果、设备读数与交付记录，也均为本地模拟。PARK 调度台只控制页面内的模拟状态；HQ 的项目、成员工作、负责人审核、Token 与交付指标也由本地模拟生成，界面新增任务不会调用真实 Agent，「真人督办」是模拟角色。HQ 成员名单可保存在当前浏览器，任务与进度不会随刷新保留。真实数据接入见下文「实时模式」一节。SPIDER、NEURAL、FACTORY 的 token 成本使用示例单价：输入 ¥2 / 百万 token、缓存命中 ¥0.5 / 百万 token、输出 ¥8 / 百万 token。
 
 ## 主题
 
@@ -21,7 +21,7 @@
 | 09 | PARK 智造园区 | 微缩工业园区 · 6 座车间 = 6 条工作流 · 调度台控启停 | `index.html#park` |
 | 10 | HQ 智能总部 | 回字形总部沙盘 · 中央总经理办公室 · 8 个部门 31 名成员 · 点 Chief 派任务、点 HR 管人员 | `index.html#hq` |
 
-点各主题的「主题 / 换主题」按钮打开主题面板，按 T 键依次轮换 OPS → SPIDER → NEURAL → FACTORY → NEBULA → FORGE → WORKS → ION → PARK → HQ，再回到 OPS；按 Esc 关闭面板。选择保存在 localStorage；地址中的 `#ops`、`#spider`、`#neural`、`#factory`、`#nebula`、`#forge`、`#works`、`#ion`、`#park` 或 `#hq` 优先于上次选择。没有有效选择记录时默认打开 SPIDER。v10.0 修复了主题内部输入框中按 T 误切主题的问题。
+当前构建只有 NEURAL 一款主题，右上角的按钮是「项目」而不是「主题」：点它（或按 T）打开项目面板，切换大屏跟随哪个 Claude Code 窗口，按 Esc 关闭。选择即时生效，不需要重启服务。主题 id 仍可通过地址栏 `#neural` 指定，也保存在 localStorage 的 `agent-series-theme` 里。
 
 每款主题运行在独立的 Shadow DOM 中，样式和元素 id 互不干扰。隐藏主题暂停主动画与主要模拟刷新，减少资源占用。十款主题和主题面板使用系列水印「DEVELOPED BY @赛博老爸」。主题面板另有「11 · 下一款」占位，内容超出屏幕高度时可以滚动。
 
@@ -162,7 +162,7 @@ three.js（WebGL）渲染的整座 3D 机器人车间，以俯瞰视角展示「
 
 ### 本地打开
 
-直接双击 `index.html`，用支持 Shadow DOM 和 Canvas 的现代 Chrome / Edge / Safari / Firefox 打开。NEURAL、FACTORY 与 NEBULA 的 3D 画面另需 WebGL 与可访问 jsDelivr 的网络；首次切入其中任一款时加载共用的 three.js 及后处理脚本，正常加载完成后可供这三款主题复用。FORGE、WORKS、ION、PARK 与 HQ 同样需要 WebGL，但使用原生实现，切入时无需加载 three.js 或其他外部脚本。
+直接双击 `index.html`，用支持 Shadow DOM 和 Canvas 的现代 Chrome / Edge / Safari / Firefox 打开。3D 画面需要 WebGL。three.js 与字体都已随仓库本地化（`vendor/`），**断网也能完整显示**；只有当页面不是从 `server.js` 打开、拿不到本地副本时，才会退回 jsDelivr 与 Google Fonts。
 
 也可以任选一种方式启动静态服务器：
 
@@ -181,6 +181,40 @@ npx serve .
 3. 等待部署完成，使用 Pages 设置页提供的地址访问；在地址末尾加 `#ops`、`#spider`、`#neural`、`#factory`、`#nebula`、`#forge`、`#works`、`#ion`、`#park` 或 `#hq` 检查十款主题。
 
 也可以部署到其他静态托管服务，无需安装运行时或构建项目。
+
+### 实时模式（接入真实 Claude Code 会话）
+
+`server.js` 是一个零依赖的 Node 服务：它 tail 本机的 Claude Code 会话记录（`~/.claude/projects/<项目>/<会话>.jsonl` 以及 `subagents/`），把真实事件聚合成星环认识的形状，用 SSE 每秒推给页面。此时画面上的每个工具簇、每次脉冲、token 与成功率都来自真实会话，不再是模拟。
+
+```bash
+node server.js                     # 跟随本项目最新的会话
+node server.js --project <目录>    # 锁定某个项目（比如另一个 VS Code 窗口）
+node server.js --file <路径>       # 锁定某个会话文件
+node server.js --list              # 列出最近活动的项目
+node server.js --port 9000         # 换端口
+node server.js --once              # 只打印一次快照，调试用
+```
+
+运行后打开终端打印的地址（默认 `http://localhost:8787`；端口被占用会自动顺延）。
+
+**同时开着多个窗口时跟谁？** Claude Code 的 CLI 和 VS Code 扩展写的是同一套记录，所以哪个窗口都能接。默认行为是「跟本项目」：服务以 `server.js` 所在的上一级目录为准找项目（从任何目录启动都有效），并跟随该项目里最新的会话。别的项目的窗口不会把画面抢走。想改看另一个窗口，用 `--project`；同一项目里换了新会话时，只有当前会话安静 60 秒以上才会切过去，避免两个窗口交替敲字导致画面来回跳。
+
+**在大屏上切项目。** 右上角「项目」按钮（或按 T）会列出最近活跃的项目，显示可读的目录名、路径、最后活动时间和会话数，当前跟随的那个标着「当前」。点一下就切过去：
+
+- 切换是**就地**的，不刷新页面，相机角度和缩放都保留，约 1 秒后星环开始跳新项目的工具调用
+- 切换时上一个项目的任务、日志、热力格、token 窗口、通道计数会整体清空，不会串味
+- 服务端会把跟随项目的选择据为己有，之后再启动时要重新用 `--project` 指定（选择不落盘）
+- 没连上 `server.js` 时面板会提示「未连接」，不会静默失败
+
+相关接口：`GET /api/projects` 返回项目列表，`POST /api/project`（body `{"slug": "..."}`）切换。写接口只接受本机来源。
+
+- **神经团 = 工具类别**：READ / SEARCH / EDIT / SHELL / SPAWN / WEB / REVIEW / PLAN / SKILL / MCP / SYS / ARCHIVE 共 12 类，中心 CHIEF 是会话主循环，CRAWLER 代表后台子代理。
+- **一次工具调用 = 一个任务**：`tool_use` 出现即派发，`tool_result` 到达即完成；返回 `is_error` 的调用会走红色脉冲并计入失败。
+- **底部指标**：ACTIVE CLUSTERS 是此刻真正在跑工具的类别数（N/12）与最忙的那个类别；EVENT RATE 是最近 60 秒的事件数（次/分）；TOOL CALLS 为工具调用数，SUCCESS RATE 为成功占比；TOKENS 与 `$` 成本取自会话里的 `cost-state`，缓存命中率同理。渲染帧率在窄屏面板里。
+- **自动降级**：连不上服务（或直接用 `file://` 打开）时退回内置模拟动画，左上角徽标由 `LIVE` 变为 `SIM`；服务恢复后自动切回。`?live=off` 可强制模拟。
+- **调试句柄**：控制台执行 `document.getElementById('host-neural').__nr.dump()` 查看当前状态。
+
+服务默认只绑定 `127.0.0.1`，只读取本机会话记录并托管 `index.html`，不向外发送任何数据。
 
 ### 放到大屏上
 
@@ -241,7 +275,7 @@ npx serve .
 
 - **OPS**：`mountOps` 中的 `tasks`、`agents`、`wfs` 保存模拟状态，`step()` 每 900 毫秒更新，`renderAll()` 刷新面板。可替换模拟更新逻辑，将业务接口返回的数据映射到这些状态；日志可通过 `log(verb, task)` 追加，动作包括 `read`、`build`、`check`、`review`。
 - **SPIDER**：`mountSpider` 中的 `simStep(dt)` 驱动任务接力模拟，`tokenStep(dt)` 生成 token 用量；任务、角色、质检、账本和可视化相互关联。接入时需要将真实运行事件和用量记录映射到相应状态，并替换模拟推进与初始化数据，避免模拟值与真实指标混用。
-- **NEURAL**：`mountNeural` 内有独立的模拟状态与 `simStep(dt)`，维护任务、角色、信号脉冲及 token 状态。需要替换模拟初始化与推进逻辑，将真实事件映射到面板和 3D 信号。修改 SPIDER 的配置不会自动同步到 NEURAL。
+- **NEURAL**：已内置实时接入。`mountNeural` 内保留模拟状态与 `simStep(dt)` 作为降级路径，旁边是一套 `LIVE` 模块（`liveConnect` / `liveApply` / `liveEvents` / `liveStep`），由 `server.js` 通过 SSE 驱动。需要换数据源时改 `server.js` 的聚合部分即可，前端不必动；`LIVE.on` 为真时 `simStep` 直接转给 `liveStep`，模拟数据完全停止生成。
 - **FACTORY**：`mountFactory` 的「3. 模拟」段维护总工程、子板块、货箱、工区与 token 状态，由 `simStep(dt)` 推进。接入需要将真实工程、工序交接、返工与交付事件映射到这些状态，替换示例初始化及模拟推进。`PROJECTS` 的 8 个子板块、工作流索引与 `VEH` 部件需保持对应关系。
 - **NEBULA**：`mountNebula` 的「3. 模拟」段由 `newTask()` 生成需求，`simStep(dt)` 推进审查，`calcScore()` 计算示例评分；`VAGUE` 的问答与 `PASS` 阈值均为演示配置。接入真实需求需要自行实现文本解析、追问与回答、评分证据和派单接口，并替换模拟初始化、读词与评分流程。
 - **FORGE**：`mountForge` 的 `updateState(dt)` 按固定时长推进工单，`startPart()`、`completePart()` 与 `addDelivery()` 更新零件和交付，`heartbeat()` 生成示例事件；`updateUI()`、`updateOp()`、流光生成逻辑等还会生成负载、队列、token 与吸积指标。接入需要把真实工单、子任务、运行事件、用量和交付记录映射到 `JOBS`、`ST`、`AG`、`TEL` 与 `DELIV`，替换固定时长推进、随机指标及示例初值。新增投影需同时维护 `FORM_DEFS` 与工单零件的对应关系；只修改工单文案不会连接真实 Agent。
@@ -256,14 +290,16 @@ npx serve .
 1. 新建 `<template id="tpl-xxx">`，放入主题的 `<style>` 与页面结构，样式中使用 `:host` 代替 `:root`；同时添加对应的主题 host 容器。
 2. 新建 `mountXxx(host, SR)` 函数，用 `SR.querySelector` 查询主题元素。在动画循环中跳过隐藏主题，并为定时刷新添加对应检查。
 3. 在页面末尾外壳脚本的 `THEMES` 和 `ORDER` 中登记主题。
-4. 在主题面板 `.pk-list` 中加入卡片，设置对应的 `data-theme-id`。
-5. 在主题里放一个带 `data-series-pick` 属性的按钮，用于打开主题面板。需要外部库时，可参照 NEURAL 在 `THEMES` 中的 `deps` 列表登记按需依赖。
+4. 需要外部库时，可参照 NEURAL 在 `THEMES` 中的 `deps` 列表登记按需依赖。
+
+> 注意：原来的主题选择面板已经改成项目选择面板（`.pk-list` 里是动态生成的项目卡片，绑定 `data-project-pick`），不要再往里加主题卡。要恢复主题切换，需要另做一套面板，别和项目面板共用 `.pk-list`。
 
 ## 技术说明
 
 - 单文件 HTML，无构建步骤。OPS 与 SPIDER 使用原生 JavaScript + CSS + Canvas 2D；NEURAL、FACTORY 与 NEBULA 使用 three.js（WebGL）与后处理效果；FORGE 使用原生 WebGL 绘制星核与投影，Canvas 2D 绘制线束、流光和 HUD；WORKS 使用原生 WebGL 绘制机械、织造模型、粒子与光丝，并以 Canvas 2D 补充光点、垂丝和 HUD。ION 的决策卡使用 DOM + matrix3d，电路、光球、粒子与泛光使用原生 WebGL。PARK 使用原生 WebGL 绘制园区和车间，包含阴影、环境光、点光源、ACES 色调映射、移轴与泛光。HQ 使用原生 WebGL 绘制总部、人物和文件流转，包含阴影、昼夜光照、移轴与泛光。FORGE、WORKS、ION、PARK、HQ 均不依赖 three.js。
 - 系列外壳按需挂载主题；每款主题由 `<template>`、独立 Shadow DOM 与对应的 `mountXxx(host, SR)` 函数组成。选择保存在 localStorage 的 `agent-series-theme` 中。
-- **three.js 按需依赖**：首次切入 NEURAL、FACTORY 或 NEBULA 时，从 `https://cdn.jsdelivr.net/npm/three@0.147.0/` 依次加载 `build/three.min.js`，以及 `examples/js` 下的 CopyShader、LuminosityHighPassShader、EffectComposer、RenderPass、ShaderPass、UnrealBloomPass。这三款主题使用同一份 `THREE_DEPS`，正常加载完成后可复用。建议首次加载完成后再切换另一款使用 three.js 的主题；加载中快速切换可能重复请求或缺少辉光，异常时刷新重试。打开 OPS、SPIDER、FORGE、WORKS、ION、PARK 或 HQ 时不会请求这组脚本。
+- **three.js 与字体本地化**：three.js r147 与 6 个后处理脚本放在 `vendor/three/`，字体放在 `vendor/fonts/`，由 `server.js` 通过 `/vendor/*` 提供。切到 NEURAL 时优先加载本地副本，拿不到（页面不是从 server.js 打开）才退回 `https://cdn.jsdelivr.net/npm/three@0.147.0/`。字体同理：本地 CSS 加载失败才注入 Google Fonts。因此**断网时 3D、脉冲、热力图与字体全部照常显示**，实测外部请求数为零。
+- **离线资源许可**：three.js 为 MIT，Archivo / JetBrains Mono / Michroma / Noto Sans SC 为 SIL OFL，均允许随包分发。
 - **3D 故障提示**：八款 WebGL 主题在无法初始化 WebGL 时显示画面不可用提示，数据面板仍可运行，OPS 与 SPIDER 不受影响。NEURAL、FACTORY、NEBULA 的依赖加载失败也会触发提示；网络请求长时间无响应可能延迟这三款主题初始化，恢复后可刷新重试。若仅辉光后处理不可用，源码会关闭辉光渲染。FORGE、WORKS、ION、PARK 与 HQ 没有这组外部脚本依赖。
 - 字体为 Archivo、JetBrains Mono、Noto Sans SC、Michroma、Big Shoulders Stencil Display（FACTORY 标题）、Syncopate（NEBULA、FORGE、WORKS、ION、PARK 与 HQ 标题），经 Google Fonts 加载。字体无法加载时回退至系统字体；完全离线使用需要自行本地化字体及 NEURAL、FACTORY、NEBULA 的依赖脚本。
 - 系统的 `prefers-reduced-motion` 设置不会让大屏默认停住；部分 CSS 动画及故障闪烁仍会降级。FORGE 在挂载时读取该设置，减少流光、停止自动环绕与 HUD 转动，并减慢模拟与零件转动。WORKS 同样在挂载时读取该设置，停止自动环绕、减弱部分动态光效、放慢机械转动和模拟。ION 在挂载时读取该设置，减少部分闪烁、粒子与镜头摆动，模拟仍继续运行。PARK 缩短镜头切换与屋顶动画，并放慢接单和工序模拟；场景与流水线继续运行。HQ 在挂载时读取该设置，对镜头和部分动画进行降级，项目模拟继续运行。
@@ -273,13 +309,18 @@ npx serve .
 
 ```text
 agent-display/
-├── index.html          # 十款主题与系列外壳（HTML + CSS + JS）
+├── index.html          # NEURAL 神经星环主题与系列外壳（HTML + CSS + JS）
+├── server.js           # 零依赖实时服务：tail 会话记录 → SSE → 页面
+├── vendor/             # 离线资源（断网也能完整显示）
+│   ├── three/          #   three.js r147 + 后处理脚本（MIT）
+│   └── fonts/          #   Archivo / JetBrains Mono / Michroma / Noto Sans SC（OFL）
 ├── README.md
 ├── CHANGELOG.md
+├── OPTIMIZATION.md     # 性能实测与优化方案（内存/CPU 数据、架构对比）
 └── LICENSE             # PolyForm Noncommercial 1.0.0
 ```
 
-当前版本为 **v10.0（2026-10-28）**：新增 HQ 智能总部，支持新增模拟任务和人员管理；主题面板加入第 10 款并预留第 11 款位置，修复主题输入框中按 T 误切主题。前九款主题代码未改动。完整版本记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本为 **v11.3（2026-12-02）**：只保留 NEURAL 神经星环一款主题，接入真实 Claude Code 会话（工具调用 / 子代理 / token 全部为真），大屏上可直接切换跟随哪个项目，three.js 与字体本地化后完全离线可用。完整版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 版本沿革
 
